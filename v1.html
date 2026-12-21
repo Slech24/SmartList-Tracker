@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClosetBudget — Listas de compra independientes</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #f8f9fb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.14);
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .app-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 72px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      color: #fff; font-weight: 800; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    button, .btn {
+      font-family: inherit; font-size: 0.875rem; font-weight: 600;
+      border: 1px solid transparent; border-radius: var(--radius-sm);
+      padding: 9px 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all var(--transition); white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface-2); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--text-muted); padding: 6px 10px; }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-icon { width: 38px; height: 38px; padding: 0; }
+
+    input, select, textarea {
+      font-family: inherit; font-size: 0.92rem; color: var(--text);
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px; width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+    }
+
+    .empty-state {
+      text-align: center; padding: 56px 24px; max-width: 520px; margin: 40px auto 0;
+    }
+    .empty-icon {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: var(--primary-soft); color: var(--primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.75rem; margin-bottom: 16px;
+    }
+    .empty-state h2 { font-size: 1.35rem; margin-bottom: 8px; }
+    .empty-state p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px; }
+    .empty-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    .lists-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; align-items: center; }
+    .list-pill {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 999px; padding: 7px 14px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .list-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .list-pill-count {
+      font-size: 0.72rem; padding: 1px 6px; border-radius: 999px;
+      background: var(--surface-2); color: var(--text-muted);
+    }
+    .list-pill.active .list-pill-count { background: rgba(255,255,255,0.22); color: #fff; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
+    .stat-value.success { color: var(--success); }
+    .stat-value.danger { color: var(--danger); }
+
+    .progress-wrap { margin-bottom: 6px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; }
+    .progress-track { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+    .progress-fill.over { background: var(--danger); }
+
+    .toolbar {
+      display: grid; grid-template-columns: 1fr auto auto auto;
+      gap: 10px; margin-bottom: 16px; align-items: center;
+    }
+    @media (max-width: 720px) {
+      .toolbar { grid-template-columns: 1fr 1fr; }
+    }
+
+    .items-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+    }
+    .item-card.bought { opacity: 0.72; }
+    .item-main { flex: 1; min-width: 0; }
+    .item-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-title { font-weight: 700; font-size: 0.98rem; }
+    .item-card.bought .item-title { text-decoration: line-through; }
+    .item-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .item-notes { font-size: 0.82rem; color: var(--text-muted); margin-top: 6px; }
+
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.alta { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .badge.media { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+    .badge.baja { background: var(--success-soft); color: var(--success); border-color: transparent; }
+
+    .item-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .item-price { font-weight: 800; font-size: 1rem; }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 500px; padding: 20px; max-height: 92vh; overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h3 { font-size: 1.1rem; font-weight: 800; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-row { margin-bottom: 12px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .hidden { display: none !important; }
+    .cat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .cat-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px; font-size: 0.78rem;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .cat-chip button {
+      background: transparent; border: none; padding: 0 2px; font-size: 0.75rem;
+      color: var(--danger); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">CB</div>
+        <div>
+          <h1>ClosetBudget</h1>
+          <p>Listas de compra independientes y presupuesto en tiempo real</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" id="btnImportOpen">Importar JSON</button>
+        <button class="btn btn-secondary btn-sm" id="btnExportAll">Exportar todo</button>
+        <button class="btn btn-secondary btn-icon" id="btnTheme" title="Cambiar tema">🌓</button>
+        <button class="btn btn-primary btn-sm" id="btnNewList">+ Nueva lista</button>
+      </div>
+    </header>
+
+    <main id="emptyState" class="card empty-state">
+      <div class="empty-icon">🛍️</div>
+      <h2>Tu ClosetBudget está vacío</h2>
+      <p>Crea tu primera lista de compras independiente para organizar prendas, categorías y controlar tu presupuesto objetivo, o importa un archivo JSON existente.</p>
+      <div class="empty-actions">
+        <button class="btn btn-primary" id="btnEmptyNewList">+ Crear primera lista</button>
+        <button class="btn btn-secondary" id="btnEmptyImport">Importar JSON</button>
+      </div>
+    </main>
+
+    <main id="workspace" class="hidden">
+      <div class="lists-bar" id="listsBar"></div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 id="activeListTitle" style="font-size:1.25rem; font-weight:800;"></h2>
+            <p id="activeListSubtitle" style="font-size:0.82rem; color:var(--text-muted);"></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" id="btnExportOne">Exportar lista</button>
+            <button class="btn btn-secondary btn-sm" id="btnDuplicateList">Duplicar</button>
+            <button class="btn btn-secondary btn-sm" id="btnEditList">Editar lista</button>
+            <button class="btn btn-danger btn-sm" id="btnDeleteList">Eliminar lista</button>
+            <button class="btn btn-primary btn-sm" id="btnNewItem">+ Añadir prenda</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Presupuesto objetivo</div>
+            <div class="stat-value" id="statBudget">$0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Estimado total</div>
+            <div class="stat-value" id="statEstimated">$0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pagado / Comprado</div>
+            <div class="stat-value" id="statSpent">$0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" id="statRemainingLabel">Restante</div>
+            <div class="stat-value success" id="statRemaining">$0.00</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progressLabel">0% del presupuesto comprometido</span>
+            <span id="itemsCountLabel">0 prendas</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="filterSearch" placeholder="Buscar prenda, tienda o notas..." />
+        <select id="filterCategory">
+          <option value="">Todas las categorías</option>
+        </select>
+        <select id="filterPriority">
+          <option value="">Todas las prioridades</option>
+          <option value="Alta">Alta</option>
+          <option value="Media">Media</option>
+          <option value="Baja">Baja</option>
+        </select>
+        <select id="filterStatus">
+          <option value="">Todos los estados</option>
+          <option value="pending">Pendiente</option>
+          <option value="bought">Comprado</option>
+        </select>
+      </div>
+
+      <div id="itemsList" class="items-list"></div>
+    </main>
+  </div>
+
+  <!-- Modal Lista -->
+  <div class="modal-backdrop" id="listModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="listModalTitle">Nueva lista</h3>
+        <button class="btn btn-ghost btn-sm" data-close="listModal">✕</button>
+      </div>
+      <form id="listForm">
+        <div class="form-row">
+          <label for="listName">Nombre de la lista</label>
+          <input id="listName" required placeholder="Ej. Armario cápsula 2027" />
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="listBudget">Presupuesto objetivo</label>
+            <input id="listBudget" type="number" min="0" step="0.01" required value="0" />
+          </div>
+          <div class="form-row">
+            <label for="listCurrency">Moneda</label>
+            <select id="listCurrency">
+              <option value="USD">USD ($)</option>
+              <option value="CRC">CRC (₡)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="MXN">MXN ($)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="listCategoryAdd">Categorías propias de esta lista (opcional)</label>
+          <div style="display:flex; gap:8px;">
+            <input id="listCategoryAdd" placeholder="Ej. Abrigos, Zapatillas..." />
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddCatChip">Añadir</button>
+          </div>
+          <div class="cat-chips" id="listCatChips"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="listModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar lista</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Prenda -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="itemModalTitle">Añadir prenda</h3>
+        <button class="btn btn-ghost btn-sm" data-close="itemModal">✕</button>
+      </div>
+      <form id="itemForm">
+        <div class="form-row">
+          <label for="itemName">Nombre de la prenda</label>
+          <input id="itemName" required placeholder="Ej. Camisa de lino blanca" />
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="itemCategory">Categoría</label>
+            <input id="itemCategory" list="categoryOptions" placeholder="Ej. Tops, Pantalones, Calzado" value="General" />
+            <datalist id="categoryOptions"></datalist>
+          </div>
+          <div class="form-row">
+            <label for="itemPriority">Prioridad</label>
+            <select id="itemPriority">
+              <option value="Media">Media</option>
+              <option value="Alta">Alta</option>
+              <option value="Baja">Baja</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="itemTargetPrice">Precio objetivo</label>
+            <input id="itemTargetPrice" type="number" min="0" step="0.01" required value="0" />
+          </div>
+          <div class="form-row">
+            <label for="itemActualPrice">Precio real pagado (opcional)</label>
+            <input id="itemActualPrice" type="number" min="0" step="0.01" placeholder="Sin pagar" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="itemQty">Cantidad</label>
+            <input id="itemQty" type="number" min="1" step="1" value="1" required />
+          </div>
+          <div class="form-row">
+            <label for="itemStore">Tienda sugerida (opcional)</label>
+            <input id="itemStore" placeholder="Ej. Zara, Uniqlo" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="itemNotes">Descripción / notas (talla, color, corte)</label>
+          <textarea id="itemNotes" rows="2" placeholder="Opcional"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="itemModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar prenda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Importar JSON -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Importar JSON</h3>
+        <button class="btn btn-ghost btn-sm" data-close="importModal">✕</button>
+      </div>
+      <div class="form-row">
+        <label for="importFile">Subir archivo .json</label>
+        <input type="file" id="importFile" accept=".json,application/json" />
+      </div>
+      <div class="form-row">
+        <label for="importText">O pegar contenido JSON (lista individual o respaldo completo)</label>
+        <textarea id="importText" rows="5" placeholder='{"lists": [...]} o {"name": "Mi lista", "items": [...]}'></textarea>
+      </div>
+      <div class="form-row">
+        <label for="importMode">Modo de importación</label>
+        <select id="importMode">
+          <option value="merge">Fusionar (añadir como listas independientes sin borrar las actuales)</option>
+          <option value="replace">Reemplazar todas las listas actuales</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="importModal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnDoImport">Importar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INDEX_KEY = "closetbudget_v3_index";
+    const LIST_PREFIX = "closetbudget_v3_list_";
+    const LEGACY_KEY = "closetbudget_v2_state";
+    const THEME_KEY = "closetbudget_v3_theme";
+    const SYMBOLS = { USD: "$", CRC: "₡", EUR: "€", MXN: "$" };
+    const DEFAULT_CATEGORIES = ["Tops", "Pantalones", "Calzado", "Abrigos", "Accesorios", "General"];
+
+    let indexState = { listIds: [], activeListId: null };
+    let listsCache = {}; // id -> list object
+    let editingListId = null;
+    let editingItemId = null;
+    let modalCategories = [];
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function saveIndex() {
+      localStorage.setItem(INDEX_KEY, JSON.stringify(indexState));
+    }
+
+    function saveList(list) {
+      list.updatedAt = new Date().toISOString();
+      listsCache[list.id] = list;
+      localStorage.setItem(LIST_PREFIX + list.id, JSON.stringify(list));
+    }
+
+    function deleteListStorage(id) {
+      delete listsCache[id];
+      localStorage.removeItem(LIST_PREFIX + id);
+      indexState.listIds = indexState.listIds.filter(x => x !== id);
+      if (indexState.activeListId === id) {
+        indexState.activeListId = indexState.listIds[0] || null;
+      }
+      saveIndex();
+    }
+
+    function normalizeList(l) {
+      const id = l.id || uid();
+      const items = Array.isArray(l.items) ? l.items.map(it => ({
+        id: it.id || uid(),
+        name: it.name || it.prenda || "Prenda",
+        category: it.category || it.categoria || "General",
+        priority: it.priority || it.prioridad || "Media",
+        targetPrice: Number(it.targetPrice ?? it.precioObjetivo ?? it.precio ?? 0) || 0,
+        actualPrice: it.actualPrice ?? it.precioReal ?? null,
+        quantity: Math.max(1, parseInt(it.quantity ?? it.cantidad ?? 1, 10) || 1),
+        store: it.store || it.tienda || "",
+        notes: it.notes || it.notas || it.descripcion || "",
+        bought: Boolean(it.bought ?? it.comprado ?? false)
+      })) : [];
+      const itemCats = items.map(i => i.category).filter(Boolean);
+      const savedCats = Array.isArray(l.categories) ? l.categories : [];
+      const categories = Array.from(new Set([...savedCats, ...itemCats]));
+      return {
+        id,
+        name: l.name || l.titulo || "Lista sin nombre",
+        budget: Number(l.budget ?? l.presupuesto ?? 0) || 0,
+        currency: l.currency || l.moneda || "USD",
+        categories,
+        items,
+        createdAt: l.createdAt || new Date().toISOString(),
+        updatedAt: l.updatedAt || new Date().toISOString()
+      };
+    }
+
+    function loadState() {
+      try {
+        const rawIdx = localStorage.getItem(INDEX_KEY);
+        if (rawIdx) {
+          const parsed = JSON.parse(rawIdx);
+          if (parsed && Array.isArray(parsed.listIds)) {
+            indexState = {
+              listIds: parsed.listIds,
+              activeListId: parsed.activeListId || parsed.listIds[0] || null
+            };
+          }
+        } else {
+          // Migración automática desde v2 si existe
+          const legacyRaw = localStorage.getItem(LEGACY_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && Array.isArray(legacy.lists)) {
+              indexState.listIds = [];
+              legacy.lists.forEach(rawL => {
+                const nl = normalizeList(rawL);
+                indexState.listIds.push(nl.id);
+                saveList(nl);
+              });
+              indexState.activeListId = legacy.activeListId && listsCache[legacy.activeListId]
+                ? legacy.activeListId
+                : (indexState.listIds[0] || null);
+              saveIndex();
+            }
+          }
+        }
+
+        indexState.listIds.forEach(id => {
+          const rawL = localStorage.getItem(LIST_PREFIX + id);
+          if (rawL) {
+            listsCache[id] = normalizeList(JSON.parse(rawL));
+          }
+        });
+        indexState.listIds = indexState.listIds.filter(id => Boolean(listsCache[id]));
+        if (!listsCache[indexState.activeListId]) {
+          indexState.activeListId = indexState.listIds[0] || null;
+        }
+      } catch (_) {}
+
+      const theme = localStorage.getItem(THEME_KEY) || "light";
+      document.documentElement.setAttribute("data-theme", theme);
+    }
+
+    function fmt(amount, currency) {
+      const sym = SYMBOLS[currency] || "$";
+      const num = Number(amount) || 0;
+      return sym + num.toLocaleString("es-CR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getActiveList() {
+      return listsCache[indexState.activeListId] || null;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCatChips() {
+      const wrap = document.getElementById("listCatChips");
+      wrap.innerHTML = "";
+      modalCategories.forEach(cat => {
+        const chip = document.createElement("span");
+        chip.className = "cat-chip";
+        chip.innerHTML = escapeHtml(cat) + ' <button type="button" aria-label="Quitar">✕</button>';
+        chip.querySelector("button").onclick = () => {
+          modalCategories = modalCategories.filter(c => c !== cat);
+          renderCatChips();
+        };
+        wrap.appendChild(chip);
+      });
+    }
+
+    document.getElementById("btnAddCatChip").onclick = () => {
+      const inp = document.getElementById("listCategoryAdd");
+      const val = inp.value.trim();
+      if (val && !modalCategories.includes(val)) {
+        modalCategories.push(val);
+        renderCatChips();
+      }
+      inp.value = "";
+      inp.focus();
+    };
+
+    function render() {
+      const emptyEl = document.getElementById("emptyState");
+      const wsEl = document.getElementById("workspace");
+
+      if (!indexState.listIds.length) {
+        emptyEl.classList.remove("hidden");
+        wsEl.classList.add("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      wsEl.classList.remove("hidden");
+
+      if (!getActiveList()) {
+        indexState.activeListId = indexState.listIds[0];
+        saveIndex();
+      }
+      const list = getActiveList();
+
+      const listsBar = document.getElementById("listsBar");
+      listsBar.innerHTML = "";
+      indexState.listIds.forEach(id => {
+        const l = listsCache[id];
+        if (!l) return;
+        const pill = document.createElement("button");
+        pill.className = "list-pill" + (l.id === list.id ? " active" : "");
+        pill.innerHTML = escapeHtml(l.name) + ' <span class="list-pill-count">' + l.items.length + '</span>';
+        pill.onclick = () => {
+          indexState.activeListId = l.id;
+          saveIndex();
+          render();
+        };
+        listsBar.appendChild(pill);
+      });
+
+      document.getElementById("activeListTitle").textContent = list.name;
+      document.getElementById("activeListSubtitle").textContent =
+        "Moneda: " + list.currency + " · Lista independiente · " + list.items.length + " prenda(s)";
+
+      let estimated = 0;
+      let spent = 0;
+      list.items.forEach(it => {
+        const qty = Number(it.quantity) || 1;
+        const target = (Number(it.targetPrice) || 0) * qty;
+        const actual = it.actualPrice !== null && it.actualPrice !== "" && it.actualPrice !== undefined
+          ? Number(it.actualPrice) * qty
+          : (it.bought ? target : 0);
+        estimated += target;
+        if (it.bought) spent += actual;
+      });
+
+      const budget = Number(list.budget) || 0;
+      const remaining = budget - Math.max(spent, estimated);
+      document.getElementById("statBudget").textContent = fmt(budget, list.currency);
+      document.getElementById("statEstimated").textContent = fmt(estimated, list.currency);
+      document.getElementById("statSpent").textContent = fmt(spent, list.currency);
+
+      const remEl = document.getElementById("statRemaining");
+      const remLabel = document.getElementById("statRemainingLabel");
+      remEl.textContent = fmt(Math.abs(remaining), list.currency);
+      if (remaining < 0) {
+        remLabel.textContent = "Excedido";
+        remEl.className = "stat-value danger";
+      } else {
+        remLabel.textContent = "Restante";
+        remEl.className = "stat-value success";
+      }
+
+      const pct = budget > 0 ? Math.min(100, Math.round((Math.max(spent, estimated) / budget) * 100)) : 0;
+      document.getElementById("progressLabel").textContent = pct + "% del presupuesto comprometido";
+      document.getElementById("itemsCountLabel").textContent =
+        list.items.filter(i => i.bought).length + " / " + list.items.length + " compradas";
+      const fill = document.getElementById("progressFill");
+      fill.style.width = pct + "%";
+      fill.className = "progress-fill" + (remaining < 0 ? " over" : "");
+
+      // Categorías propias de la lista + las usadas en prendas
+      const catSelect = document.getElementById("filterCategory");
+      const prevCat = catSelect.value;
+      const cats = Array.from(new Set([...(list.categories || []), ...list.items.map(i => i.category || "General")])).sort();
+      catSelect.innerHTML = '<option value="">Todas las categorías</option>' +
+        cats.map(c => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join("");
+      if (cats.includes(prevCat)) catSelect.value = prevCat;
+
+      const datalist = document.getElementById("categoryOptions");
+      const datalistCats = Array.from(new Set([...cats, ...DEFAULT_CATEGORIES])).sort();
+      datalist.innerHTML = datalistCats.map(c => '<option value="' + escapeHtml(c) + '"></option>').join("");
+
+      const q = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const fCat = catSelect.value;
+      const fPrio = document.getElementById("filterPriority").value;
+      const fStatus = document.getElementById("filterStatus").value;
+
+      const filtered = list.items.filter(it => {
+        if (fCat && (it.category || "General") !== fCat) return false;
+        if (fPrio && (it.priority || "Media") !== fPrio) return false;
+        if (fStatus === "bought" && !it.bought) return false;
+        if (fStatus === "pending" && it.bought) return false;
+        if (q) {
+          const hay = [it.name, it.category, it.store, it.notes].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const itemsEl = document.getElementById("itemsList");
+      if (!filtered.length) {
+        itemsEl.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); padding:28px;">No hay prendas en esta vista. Usa <strong>+ Añadir prenda</strong> para comenzar.</div>';
+        return;
+      }
+
+      itemsEl.innerHTML = "";
+      filtered.forEach(it => {
+        const card = document.createElement("div");
+        card.className = "item-card" + (it.bought ? " bought" : "");
+        const prioClass = (it.priority || "Media").toLowerCase();
+        const qty = Number(it.quantity) || 1;
+        const unitPrice = (it.actualPrice !== null && it.actualPrice !== "" && it.actualPrice !== undefined)
+          ? Number(it.actualPrice)
+          : Number(it.targetPrice) || 0;
+
+        card.innerHTML =
+          '<div class="item-main">' +
+            '<div class="item-title-row">' +
+              '<span class="item-title">' + escapeHtml(it.name) + '</span>' +
+              '<span class="badge">' + escapeHtml(it.category || "General") + '</span>' +
+              '<span class="badge ' + prioClass + '">' + escapeHtml(it.priority || "Media") + '</span>' +
+              (qty > 1 ? '<span class="badge">x' + qty + '</span>' : '') +
+            '</div>' +
+            '<div class="item-meta">' +
+              '<span>Objetivo: ' + fmt((Number(it.targetPrice) || 0) * qty, list.currency) + '</span>' +
+              (it.store ? '<span>Tienda: ' + escapeHtml(it.store) + '</span>' : '') +
+            '</div>' +
+            (it.notes ? '<div class="item-notes">' + escapeHtml(it.notes) + '</div>' : '') +
+          '</div>' +
+          '<div class="item-right">' +
+            '<div class="item-price">' + fmt(unitPrice * qty, list.currency) + '</div>' +
+            '<div class="item-actions">' +
+              '<button class="btn btn-secondary btn-sm" data-toggle="' + it.id + '">' + (it.bought ? "Pendiente" : "Comprado") + '</button>' +
+              '<button class="btn btn-secondary btn-sm" data-edit="' + it.id + '">Editar</button>' +
+              '<button class="btn btn-danger btn-sm" data-del="' + it.id + '">Eliminar</button>' +
+            '</div>' +
+          '</div>';
+
+        card.querySelector("[data-toggle]").onclick = () => {
+          it.bought = !it.bought;
+          saveList(list);
+          render();
+        };
+        card.querySelector("[data-edit]").onclick = () => openItemModal(it);
+        card.querySelector("[data-del]").onclick = () => {
+          list.items = list.items.filter(x => x.id !== it.id);
+          saveList(list);
+          render();
+        };
+        itemsEl.appendChild(card);
+      });
+    }
+
+    function openListModal(list) {
+      editingListId = list ? list.id : null;
+      document.getElementById("listModalTitle").textContent = list ? "Editar lista" : "Nueva lista";
+      document.getElementById("listName").value = list ? list.name : "";
+      document.getElementById("listBudget").value = list ? list.budget : 0;
+      document.getElementById("listCurrency").value = list ? list.currency : "USD";
+      modalCategories = list ? [...(list.categories || [])] : ["Tops", "Pantalones", "Calzado"];
+      renderCatChips();
+      openModal("listModal");
+    }
+
+    function openItemModal(item) {
+      editingItemId = item ? item.id : null;
+      document.getElementById("itemModalTitle").textContent = item ? "Editar prenda" : "Añadir prenda";
+      document.getElementById("itemName").value = item ? item.name : "";
+      document.getElementById("itemCategory").value = item ? (item.category || "General") : "General";
+      document.getElementById("itemPriority").value = item ? (item.priority || "Media") : "Media";
+      document.getElementById("itemTargetPrice").value = item ? item.targetPrice : 0;
+      document.getElementById("itemActualPrice").value = (item && item.actualPrice !== null && item.actualPrice !== undefined) ? item.actualPrice : "";
+      document.getElementById("itemQty").value = item ? (item.quantity || 1) : 1;
+      document.getElementById("itemStore").value = item ? (item.store || "") : "";
+      document.getElementById("itemNotes").value = item ? (item.notes || "") : "";
+      openModal("itemModal");
+    }
+
+    document.getElementById("listForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("listName").value.trim();
+      const budget = Number(document.getElementById("listBudget").value) || 0;
+      const currency = document.getElementById("listCurrency").value;
+      if (editingListId && listsCache[editingListId]) {
+        const list = listsCache[editingListId];
+        list.name = name;
+        list.budget = budget;
+        list.currency = currency;
+        list.categories = [...modalCategories];
+        saveList(list);
+      } else {
+        const newList = {
+          id: uid(),
+          name,
+          budget,
+          currency,
+          categories: [...modalCategories],
+          items: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        indexState.listIds.push(newList.id);
+        indexState.activeListId = newList.id;
+        saveList(newList);
+        saveIndex();
+      }
+      closeModal("listModal");
+      render();
+    });
+
+    document.getElementById("itemForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const list = getActiveList();
+      if (!list) return;
+      const actualRaw = document.getElementById("itemActualPrice").value;
+      const cat = document.getElementById("itemCategory").value.trim() || "General";
+      const payload = {
+        name: document.getElementById("itemName").value.trim(),
+        category: cat,
+        priority: document.getElementById("itemPriority").value,
+        targetPrice: Number(document.getElementById("itemTargetPrice").value) || 0,
+        actualPrice: actualRaw === "" ? null : Number(actualRaw),
+        quantity: Math.max(1, parseInt(document.getElementById("itemQty").value, 10) || 1),
+        store: document.getElementById("itemStore").value.trim(),
+        notes: document.getElementById("itemNotes").value.trim()
+      };
+      if (!list.categories.includes(cat)) list.categories.push(cat);
+      if (editingItemId) {
+        const item = list.items.find(i => i.id === editingItemId);
+        if (item) Object.assign(item, payload);
+      } else {
+        list.items.push(Object.assign({ id: uid(), bought: false }, payload));
+      }
+      saveList(list);
+      closeModal("itemModal");
+      render();
+    });
+
+    function downloadJson(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("btnNewList").onclick = () => openListModal(null);
+    document.getElementById("btnEmptyNewList").onclick = () => openListModal(null);
+    document.getElementById("btnEditList").onclick = () => { const l = getActiveList(); if (l) openListModal(l); };
+    document.getElementById("btnDuplicateList").onclick = () => {
+      const l = getActiveList();
+      if (!l) return;
+      const copy = normalizeList({
+        ...l,
+        id: uid(),
+        name: l.name + " (copia)",
+        items: l.items.map(it => ({ ...it, id: uid() }))
+      });
+      indexState.listIds.push(copy.id);
+      indexState.activeListId = copy.id;
+      saveList(copy);
+      saveIndex();
+      render();
+    };
+    document.getElementById("btnDeleteList").onclick = () => {
+      const l = getActiveList();
+      if (!l) return;
+      if (!confirm('¿Eliminar la lista independiente "' + l.name + '" y todas sus prendas?')) return;
+      deleteListStorage(l.id);
+      render();
+    };
+    document.getElementById("btnNewItem").onclick = () => openItemModal(null);
+
+    document.getElementById("btnExportOne").onclick = () => {
+      const l = getActiveList();
+      if (!l) return;
+      const slug = l.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "lista";
+      downloadJson(l, "closetbudget_" + slug + ".json");
+    };
+
+    document.getElementById("btnExportAll").onclick = () => {
+      const payload = {
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        activeListId: indexState.activeListId,
+        lists: indexState.listIds.map(id => listsCache[id]).filter(Boolean)
+      };
+      downloadJson(payload, "closetbudget_backup_all.json");
+    };
+
+    ["filterSearch", "filterCategory", "filterPriority", "filterStatus"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    document.getElementById("btnTheme").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+    };
+
+    const openImport = () => {
+      document.getElementById("importText").value = "";
+      document.getElementById("importFile").value = "";
+      openModal("importModal");
+    };
+    document.getElementById("btnImportOpen").onclick = openImport;
+    document.getElementById("btnEmptyImport").onclick = openImport;
+
+    document.getElementById("importFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { document.getElementById("importText").value = ev.target.result; };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btnDoImport").onclick = () => {
+      const raw = document.getElementById("importText").value.trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        const mode = document.getElementById("importMode").value;
+        let imported = [];
+        if (parsed && Array.isArray(parsed.lists)) {
+          imported = parsed.lists.map(l => normalizeList({ ...l, id: uid() }));
+        } else if (parsed && Array.isArray(parsed.items || parsed.prendas)) {
+          imported = [normalizeList({ ...parsed, id: uid() })];
+        } else if (Array.isArray(parsed)) {
+          imported = [normalizeList({ name: "Lista importada", items: parsed, id: uid() })];
+        }
+        if (!imported.length) {
+          alert("No se encontraron listas ni prendas válidas en el JSON.");
+          return;
+        }
+        if (mode === "replace") {
+          [...indexState.listIds].forEach(id => deleteListStorage(id));
+        }
+        imported.forEach(nl => {
+          indexState.listIds.push(nl.id);
+          saveList(nl);
+        });
+        indexState.activeListId = imported[0].id;
+        saveIndex();
+        closeModal("importModal");
+        render();
+      } catch (_) {
+        alert("El JSON no es válido. Revisa el formato e inténtalo de nuevo.");
+      }
+    };
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
